@@ -1,0 +1,82 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned IPA (macos-26 / Xcode 26)
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    env:
+      CODE_SIGNING_ALLOWED: "NO"
+      CODE_SIGNING_REQUIRED: "NO"
+      CODE_SIGN_IDENTITY: ""
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          ls -d /Applications/Xcode_26*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: Resolve Swift packages
+        run: |
+          set -euo pipefail
+          xcodebuild -project "Swiss Knife.xcodeproj" \
+            -scheme "Swiss Knife" \
+            -resolvePackageDependencies
+
+      - name: Build unsigned IPA
+        run: |
+          set -euo pipefail
+          chmod +x build_swissknife_ipa.sh
+          ./build_swissknife_ipa.sh
+
+      - name: Verify IPA payload
+        run: |
+          set -euo pipefail
+          ls -lh SwissKnife.ipa
+          unzip -l SwissKnife.ipa | grep -E "Payload/.*\.app/Info.plist" | head -3
+          unzip -p SwissKnife.ipa "Payload/Swiss Knife.app/Info.plist" > /tmp/ipa_info.plist
+          plutil -lint /tmp/ipa_info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" /tmp/ipa_info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" /tmp/ipa_info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" /tmp/ipa_info.plist
+          cp -f SwissKnife.ipa SwissKnife_by_Prodam_govna.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: SwissKnife_by_Prodam_govna-ipa
+          path: |
+            SwissKnife.ipa
+            SwissKnife_by_Prodam_govna.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Collect build errors
+        if: failure()
+        run: |
+          echo "### Build failed — tail of xcodebuild archive" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 120 build/xcodebuild.log 2>/dev/null >> "$GITHUB_STEP_SUMMARY" || true

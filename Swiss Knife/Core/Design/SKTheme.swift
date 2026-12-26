@@ -8,6 +8,7 @@
 
 import SwiftUI
 import UIKit
+import Combine
 
 enum AppThemeKind: String, CaseIterable, Identifiable {
     case nothingOLED

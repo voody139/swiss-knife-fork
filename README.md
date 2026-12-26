@@ -8,7 +8,7 @@ Fork-сборка оригинального Swiss Knife (автор: werpon2k16
 - **Интерактивный dot-matrix стартовый экран** (`Core/Design/SKDotMatrix.swift`): волны от касаний по пикселям, хаптика, эффект сканирующей линии.
 - **Карточка на главном экране** с настраиваемым фото, цветом и подписью (Настройки → Оформление → Дизайн главного экрана).
 - **Nothing-стиль аватар** отрисовывается кодом (Canvas), без бинарных ассетов.
-- **Workflow сборки** `.github/workflows/build-ipa.yml`: unsigned IPA на macos-15, артефакт `SwissKnife_by_Prodam_govna.ipa`.
+- **Workflow сборки** `.github/workflows/build.yml`: unsigned IPA на macos-26 (Xcode 26), артефакт `SwissKnife_by_Prodam_govna.ipa`. Релиз — `.github/workflows/release.yml` по тегу `v*`.
 
 Мейнтейнер форка: **@Prodam_govna**.
 
@@ -35,9 +35,6 @@ Fork-сборка оригинального Swiss Knife (автор: werpon2k16
   </a>
   <a href="https://github.com/werpon2k16/swiss-knife/actions/workflows/build.yml">
     <img src="https://github.com/werpon2k16/swiss-knife/actions/workflows/build.yml/badge.svg" alt="Build IPA">
-  </a>
-  <a href="https://github.com/werpon2k16/swiss-knife/actions/workflows/beta.yml">
-    <img src="https://github.com/werpon2k16/swiss-knife/actions/workflows/beta.yml/badge.svg" alt="Beta Build">
   </a>
   <a href="CONTRIBUTING.md">
     <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome">
